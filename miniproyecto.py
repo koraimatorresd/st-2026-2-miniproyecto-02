@@ -19,6 +19,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import torch  # noqa: E402
+import holidays
+from statsmodels.tsa.arima.model import ARIMA
 from sklearn.ensemble import RandomForestRegressor  # noqa: E402
 from sklearn.model_selection import GridSearchCV, TimeSeriesSplit  # noqa: E402
 from sklearn.neighbors import KNeighborsRegressor  # noqa: E402
@@ -50,13 +52,11 @@ ULTIMO = {}
 # ============================================================
 # 1. La serie y el modelo a superar
 # ============================================================
-# TODO: los mismos datos del miniproyecto 1: copie la serie a datos/ con su
-# ficha en datos/README.md y cambie estos cuatro datos. La serie de ejemplo
-# solo sirve para probar que el guion corre.
-ARCHIVO = "datos/air_passengers.csv"
-FECHA = "Month"
-VALOR = "#Passengers"
+ARCHIVO = "datos/cemento_colombia.csv"
+FECHA = "fecha"
+VALOR = "despachos"
 PERIODO = 12
+ESCALA = 1000  # los modelos se ajustan en miles de toneladas
 
 
 def preparar(serie):
@@ -65,20 +65,45 @@ def preparar(serie):
     print(f"Mes con menor valor (caída atípica): {serie.idxmin():%Y-%m} con {serie.min():.2f} ton")
     return serie
 
+def exogenas(serie):
+    """Festivos de Colombia por mes, con el índice de la serie y los 12 meses siguientes."""
+    # Se genera el calendario de festivos para cubrir el histórico y el horizonte de pronóstico.
+    anios = range(serie.index[0].year, serie.index[-1].year + 2)
+    fechas = pd.date_range(start=serie.index[0], periods=len(serie) + 12, freq="MS")
+
+    # Se cuenta el número de festivos de Colombia en cada mes.
+    calendario = holidays.country_holidays("CO", years=anios)
+    fechas_festivos = pd.to_datetime(list(calendario.keys()))
+    conteo = pd.Series(1, index=fechas_festivos).resample("MS").sum()
+
+    # Se alinean los conteos con las fechas de la serie y se asigna cero a los meses sin festivos.
+    return conteo.reindex(fechas, fill_value=0).to_frame(name="festivos")
+
 
 def modelo_clasico(serie):
-    """TODO: devuelva la función modelo(entrenamiento, h) del mejor modelo del
-    miniproyecto 1, con los mismos órdenes y la misma transformación.
-
-    Copie aquí lo que esa función necesite, como sus variables exógenas.
-    Dentro de modelo, guarde el ajuste en ULTIMO["modelo"] para que la tabla
-    cuente sus parámetros.
+    """Devuelve modelo(entrenamiento, h) del mejor modelo del miniproyecto 1:
+    SARIMAX(1, 0, 1)(0, 1, 1, 12) + festivos, con escala en miles de toneladas.
     """
-    raise NotImplementedError("el mejor modelo del miniproyecto 1")
+    orden = (1, 0, 1)
+    orden_estacional = (0, 1, 1, PERIODO)
+    x = exogenas(serie)
+
+    def modelo(entrenamiento, h):
+        x_train = x.loc[entrenamiento.index]
+        x_test = x.loc[fechas_siguientes(entrenamiento, h)]
+        ajuste = ARIMA(
+            entrenamiento / ESCALA,
+            order=orden,
+            seasonal_order=orden_estacional,
+            exog=x_train,
+        ).fit()
+        ULTIMO["modelo"] = ajuste  # Necesario para contar parámetros
+        return ajuste.forecast(steps=h, exog=x_test).to_numpy() * ESCALA
+
+    return modelo
 
 
-# TODO: el nombre del modelo, con sus órdenes, como aparece en la tabla.
-NOMBRE_CLASICO = "SARIMA del miniproyecto 1"
+NOMBRE_CLASICO = "SARIMAX(1, 0, 1)(0, 1, 1, 12) + exógenas"
 
 
 def graficar_serie(serie):

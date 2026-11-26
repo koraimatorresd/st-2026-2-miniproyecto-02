@@ -1,7 +1,9 @@
-numpy
-pandas
+numpy==1.26.4
+pandas<3
+scipy==1.12.0
 matplotlib
-statsmodels
+statsmodels==0.14.1
 scikit-learn
 xgboost
 torch
+holidays==0.107
