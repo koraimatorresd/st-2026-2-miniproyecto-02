@@ -60,10 +60,9 @@ PERIODO = 12
 
 
 def preparar(serie):
-    """TODO: la misma preparación del miniproyecto 1 (huecos y datos atípicos).
-
-    Debe devolver una serie sin NaN.
-    """
+    """Aplica la decisión sobre huecos y atípicos: la serie pasa completa."""
+    # Se identifica el mes con el menor registro, sin eliminar observaciones.
+    print(f"Mes con menor valor (caída atípica): {serie.idxmin():%Y-%m} con {serie.min():.2f} ton")
     return serie
 
 
