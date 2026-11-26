@@ -1,8 +1,5 @@
 # datos
 
-La serie del grupo va en esta carpeta, en CSV: la misma del miniproyecto 1.
-Copie aquí la ficha que llenó entonces y borre la serie de ejemplo cuando ya
-no la use.
 
 | Campo | Valor |
 |---|---|
