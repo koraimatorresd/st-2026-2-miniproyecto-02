@@ -9,7 +9,7 @@
 | Licencia | Datos Abiertos del Gobierno de Colombia / DANE (Licencia de uso libre para fines académicos citando la fuente oficial) |
 | Frecuencia | mensual |
 | Periodo | Abril de 2009 a agosto de 2026 (209 observaciones) |
-| Columna de fecha | Fecha |
-| Columna que se pronostica | Despachos_Nacionales |
+| Columna de fecha | fecha |
+| Columna que se pronostica | despachos |
 
 
