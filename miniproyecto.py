@@ -501,6 +501,7 @@ def repetir_con_semillas(serie, nombre, epocas):
 # 5. La tabla y la elección
 # ============================================================
 
+
 def contar_parametros(ajustado):
     """Cuántos números guarda el modelo ajustado. En los clásicos y las redes
     son los parámetros; en KNN, los valores que memoriza; en SVR, los vectores
@@ -553,7 +554,51 @@ def graficar_pronosticos(serie, modelos):
 def pendiente(parte, error):
     print(f"  pendiente: {parte} ({error})")
 
+ERRORES_MENSUALES = []
 
+
+def fila(nombre, serie, modelo):
+    ULTIMO.clear()
+    inicio = time.perf_counter()
+
+    def modelo_con_registro(entrenamiento, h):
+        pred = np.asarray(modelo(entrenamiento, h))
+        real = serie.iloc[len(entrenamiento):len(entrenamiento) + h]
+        for fecha, y_real, y_pred in zip(real.index, real.to_numpy(), pred):
+            ERRORES_MENSUALES.append({
+                "modelo": nombre,
+                "mes": fecha.month,
+                "error_cuad": (y_real - y_pred) ** 2,
+            })
+        return pred
+
+    _, promedio = backtest(serie, modelo_con_registro)
+    segundos = time.perf_counter() - inicio
+    parametros = contar_parametros(ULTIMO["modelo"]) if "modelo" in ULTIMO else 0
+    print(f"  {nombre}: RMSE {promedio['RMSE']:.2f} en {segundos:.1f} s")
+    return {"modelo": nombre, "RMSE": round(promedio["RMSE"], 2),
+            "MAE": round(promedio["MAE"], 2), "MAPE": round(promedio["MAPE"], 2),
+            "parametros": parametros, "segundos": round(segundos, 1)}
+
+
+def imprimir_peor_mes():
+    """Imprime el mes calendario con mayor RMSE por modelo en los 13 orígenes."""
+    if not ERRORES_MENSUALES:
+        return
+    df_err = pd.DataFrame(ERRORES_MENSUALES)
+    resumen = (
+        df_err.groupby(["modelo", "mes"])["error_cuad"]
+        .mean()
+        .apply(np.sqrt)
+        .reset_index(name="RMSE_mes")
+        .sort_values(["modelo", "RMSE_mes"], ascending=[True, False])
+        .drop_duplicates("modelo")
+        .sort_values("RMSE_mes")
+    )
+    print("\nPeor mes calendario por modelo en el backtest (13 orígenes):")
+    print(resumen.to_string(index=False))
+    
+    
 def main():
     inicio = time.perf_counter()
     cruda = cargar_serie(ARCHIVO, FECHA, VALOR)
@@ -612,6 +657,7 @@ def main():
     tabla.to_csv(RESULTADOS / "metricas.csv", index=False)
     print(tabla.to_string(index=False))
     print("Mejor modelo por RMSE:", tabla.iloc[0]["modelo"])
+    imprimir_peor_mes()
     if len(elegidos_para_figura) > 1:
         graficar_pronosticos(serie, elegidos_para_figura)
     print(f"Tiempo total: {time.perf_counter() - inicio:.0f} s")
