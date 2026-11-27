@@ -4,7 +4,7 @@
 
 La serie mide los **despachos nacionales mensuales de cemento gris en Colombia**, en toneladas métricas. Proviene del DANE (Encuesta Mensual de Cemento Gris, EMCG, Anexo 2, columna *Total nacional*; la ficha completa está en `datos/README.md`). Cubre de abril de 2009 a agosto de 2026, con frecuencia mensual (`MS`): $N = 209$ observaciones y ningún valor faltante.
 
-La decisión sobre datos atípicos es la misma del miniproyecto 1 (función `preparar`): **se conserva la serie completa, sin recortes ni imputaciones**. El mínimo es abril de 2020, con 242,414.00 t, por la paralización de la pandemia de COVID-19. Se conserva por tres razones: (i) el *backtest* evalúa solo los últimos 24 meses, de modo que 2020 queda como antecedente de entrenamiento y no contamina la evaluación; (ii) el residuo de la descomposición STL robusta en ese mes es de −784,910.54 t, lo que muestra que es un choque exógeno y no parte de la estacionalidad ni de la tendencia; (iii) eliminarlo rompería la continuidad de los rezagos de orden 12.
+La decisión sobre datos atípicos es la misma del miniproyecto 1 (función `preparar`), la cual consiste en conservar la serie completa, sin recortes ni imputaciones. El mínimo es abril de 2020, con 242,414.00 t, por la paralización de la pandemia de COVID-19. Se conserva por tres razones: (i) el *backtest* evalúa solo los últimos 24 meses, de modo que 2020 queda como antecedente de entrenamiento y no contamina la evaluación; (ii) el residuo de la descomposición STL robusta en ese mes es de −784,910.54 t, lo que muestra que es un choque exógeno y no parte de la estacionalidad ni de la tendencia; (iii) eliminarlo rompería la continuidad de los rezagos de orden 12.
 
 ![La serie](../figuras/serie.png)
 
