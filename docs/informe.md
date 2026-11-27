@@ -57,7 +57,7 @@ Con esta transformación, la caída de abril de 2020 genera un valor extremo neg
 sin fuga: las 209 filas no cambian al alterar el mes que predicen
 ```
 
-**Pronóstico recursivo y escalador.** En cada origen, `con_tabla` arma la tabla solo con el entrenamiento de ese origen y ajusta un modelo nuevo. Luego `recursivo` agrega el mes siguiente como `NaN`, construye su fila, predice $hat{z}_{t+1}$ y lo convierte a nivel con $hat{y}_{t+1} = y_{t-11} + \hat{z}_{t+1}$. Ese pronóstico se escribe como dato y se repite el ciclo hasta completar los 12 meses. El escalador $x' = (x - \mu)/\sigma$ se ajusta únicamente con las filas de entrenamiento de cada origen: va dentro del `Pipeline` en KNN y SVR y dentro de `Red.fit` en las redes de PyTorch. Los árboles no lo necesitan.
+**Pronóstico recursivo y escalador.** En cada origen, `con_tabla` arma la tabla solo con el entrenamiento de ese origen y ajusta un modelo nuevo. Luego `recursivo` agrega el mes siguiente como `NaN`, construye su fila, predice $\hat{z}_{t+1}$ y lo convierte a nivel con $\hat{y}_{t+1} = y\_{t-11} + \hat{z}\_{t+1}$. Ese pronóstico se escribe como dato y se repite el ciclo hasta completar los 12 meses. El escalador $x' = (x - \mu)/\sigma$ se ajusta únicamente con las filas de entrenamiento de cada origen: va dentro del `Pipeline` en KNN y SVR y dentro de `Red.fit` en las redes de PyTorch. Los árboles no lo necesitan.
 
 ## 3. Aprendizaje automático
 
