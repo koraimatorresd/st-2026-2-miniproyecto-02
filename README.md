@@ -31,9 +31,7 @@ del grupo. Si falta algún dato, se advierte en la realimentación.
 
 | Nombre completo | Código | Correo institucional |
 |---|---|---|
-| | | |
-| | | |
-| | | |
+| Koraima Torres Díaz | 1005576535 | koraima.torres@uao.edu.co |
 
 ## Entrega
 
